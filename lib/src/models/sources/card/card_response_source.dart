@@ -2,24 +2,17 @@ import 'package:moyasar/src/models/payment_type.dart';
 import 'package:moyasar/src/models/sources/card/card_company.dart';
 import 'package:moyasar/src/models/sources/payment_response_source.dart';
 
-/// The response source from Moyasar API for the Credit Card payment.
 class CardPaymentResponseSource implements PaymentResponseSource {
   @override
   PaymentType type = PaymentType.creditcard;
 
   final CardCompany company;
   final String name;
-
-  /// The [number] is masked.
-  /// For example, `"XXXX-XXXX-XXXX-1115"`
-  final String number; // masked!
-
+  final String number;
   final String gatewayId;
   String? referenceNumber;
   String? token;
   String? message;
-
-  /// Used to complete the 3DS step.
   String transactionUrl;
 
   CardPaymentResponseSource({
@@ -34,14 +27,32 @@ class CardPaymentResponseSource implements PaymentResponseSource {
   });
 
   CardPaymentResponseSource.fromJson(Map<String, dynamic> json)
-      : company = CardCompany.values.byName(json['company']),
-        name = json['name'],
-        number = json['number'],
-        gatewayId = json['gateway_id'],
-        referenceNumber = json['reference_number'],
-        token = json['token'],
-        message = json['message'],
-        transactionUrl = json['transaction_url'];
+      : company = _parseCardCompany(json['company']),
+        name = json['name']?.toString() ?? '',
+        number = json['number']?.toString() ?? '',
+        gatewayId = json['gateway_id']?.toString() ?? '',
+        referenceNumber = json['reference_number']?.toString(),
+        token = json['token']?.toString(),
+        message = json['message']?.toString(),
+        transactionUrl = json['transaction_url']?.toString() ?? '';
+
+  static CardCompany _parseCardCompany(dynamic value) {
+    if (value == null) return CardCompany.unknown;
+    final companyName = value.toString().toLowerCase();
+    switch (companyName) {
+      case 'visa':
+        return CardCompany.visa;
+      case 'master':
+      case 'mastercard':
+        return CardCompany.master;
+      case 'mada':
+        return CardCompany.mada;
+      case 'amex':
+        return CardCompany.amex;
+      default:
+        return CardCompany.unknown;
+    }
+  }
 
   Map<String, dynamic> toJson() {
     return {

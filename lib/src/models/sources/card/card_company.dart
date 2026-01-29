@@ -1,2 +1,7 @@
-/// Types of Credit Card companies.
-enum CardCompany { amex, visa, master, mada }
+enum CardCompany {
+  visa,
+  master,    // ✅ Make sure this is 'master'
+  mada,
+  amex,
+  unknown,   // ✅ Add this
+}
